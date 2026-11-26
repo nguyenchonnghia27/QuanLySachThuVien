@@ -1,164 +1,80 @@
+import java.util.ArrayList;
 import java.util.Scanner;
+
 public class Main {
-public static void main(String[] args) {
-Scanner sc = new Scanner(System.in);
-
-String maSach, tenSach, tacGia;
-
-int namXuatBan, soLuong;
-
-double donGia;
-
-System.out.print("Nhap ma sach: ");
-
-maSach = sc.nextLine();
-
-
-System.out.print("Nhap ten sach: ");
-
-tenSach = sc.nextLine();
-
-
-System.out.print("Nhap tac gia: ");
-
-tacGia = sc.nextLine();
-
-
-System.out.print("Nhap nam xuat ban: ");
-
-namXuatBan = Integer.parseInt(sc.nextLine());
-
-
-System.out.print("Nhap don gia: ");
-
-donGia = Double.parseDouble(sc.nextLine());
-
-
-System.out.print("Nhap so luong: ");
-
-soLuong = Integer.parseInt(sc.nextLine());
-
-System.out.println("\n===== THONG TIN SACH =====");
-
-System.out.println("Ma sach: " + maSach);
-
-System.out.println("Ten sach: " + tenSach);
-
-System.out.println("Tac gia: " + tacGia);
-
-System.out.println("Nam xuat ban: " + namXuatBan);
-
-System.out.println("Don gia: " + donGia);
-
-System.out.println("So luong: " + soLuong);
-
-
-boolean checkGia = donGia > 0;
-
-boolean checkSoLuong = soLuong >= 0;
-
-boolean checkNamXB = (namXuatBan > 0 && namXuatBan <= 2026);
-
-
-
-System.out.println("\n--- Kiem tra dieu kien (Bai 1) ---");
-
-System.out.println("- Kiem tra don gia (> 0): " + (checkGia ? "Hop le" : "Khong hop le"));
-
-System.out.println("- Kiem tra so luong (>= 0): " + (checkSoLuong ? "Hop le" : "Khong hop le"));
-
-System.out.println("- Kiem tra nam xuat ban: " + (checkNamXB ? "Hop le" : "Khong hop le"));
-
-
-System.out.println("\n--- Phan loai gia (Bai 2) ---");
-
-if (donGia < 50000) {
-
-System.out.println("Phan loai gia: Sách giá thấp");
-
-} else if (donGia >= 50000 && donGia <= 100000) {
-
-System.out.println("Phan loai gia: Sách giá trung bình");
-
-} else if (donGia > 100000 && donGia <= 200000) {
-
-System.out.println("Phan loai gia: Sách giá cao");
-
-} else {
-
-System.out.println("Phan loai gia: Sách giá đặc biệt");
-
-}
-
-
-System.out.println("\n--- Phan loai ton kho (Bai 3) ---");
-
-if (soLuong == 0) {
-
-System.out.println("Tinh trang ton kho: Hết sách");
-
-} else if (soLuong >= 1 && soLuong <= 5) {
-
-System.out.println("Tinh trang ton kho: Sắp hết");
-
-} else if (soLuong >= 6 && soLuong <= 20) {
-
-System.out.println("Tinh trang ton kho: Còn ít");
-
-} else {
-
-System.out.println("Tinh trang ton kho: Còn nhiều");
-
-}
-
-
-
-System.out.println("\n--- Chon loai sach (Bai 4) ---");
-
-System.out.println("1. Sách giáo khoa");
-
-System.out.println("2. Sách tham khảo");
-
-System.out.println("3. Sách chuyên ngành");
-
-System.out.println("4. Sách khác");
-
-System.out.print("Nhap lua chon (1-4): ");
-
-int loaiSach = Integer.parseInt(sc.nextLine());
-
-
-
-System.out.print("Loai sach: ");
-
-switch (loaiSach) {
-
-case 1:
-
-System.out.println("Sách giáo khoa");
-
-break;
-
-case 2:
-
-System.out.println("Sách tham khảo");
-
-break;
-
-case 3:
-
-System.out.println("Sách chuyên ngành");
-
-break;
-
-case 4:
-
-System.out.println("Sách khác");
-
-break;
-
-default:
-
-System.out.println("Lựa chọn không hợp lệ!");
-
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        ArrayList<Sach> danhSach = new ArrayList<>();
+
+        System.out.print("Nhập số lượng sách cần quản lý: ");
+        int n = Integer.parseInt(sc.nextLine());
+
+        // 1. Nhập danh sách các loại sách
+        for (int i = 0; i < n; i++) {
+            System.out.println("\n--- Nhập thông tin sách thứ " + (i + 1) + " ---");
+            System.out.print("Chọn loại sách (1 - Sách giáo khoa, 2 - Sách tham khảo): ");
+            int chon = Integer.parseInt(sc.nextLine());
+
+            Sach s;
+            if (chon == 1) {
+                s = new SachGiaoKhoa();
+            } else {
+                s = new SachThamKhao();
+            }
+            s.nhap(sc);
+            danhSach.add(s);
+        }
+
+        // 2. Xuất danh sách các loại sách
+        System.out.println("\n=== DANH SÁCH CÁC LOẠI SÁCH ===");
+        for (Sach s : danhSach) {
+            s.xuat();
+        }
+
+        // 3. Tính tổng thành tiền cho từng loại & chuẩn bị dữ liệu tính TBC đơn giá STK
+        double tongTienSGK = 0;
+        double tongTienSTK = 0;
+        double tongDonGiaSTK = 0;
+        int demSTK = 0;
+
+        for (Sach s : danhSach) {
+            if (s instanceof SachGiaoKhoa) {
+                tongTienSGK += s.tinhThanhTien();
+            } else if (s instanceof SachThamKhao) {
+                tongTienSTK += s.tinhThanhTien();
+                tongDonGiaSTK += s.getDonGia();
+                demSTK++;
+            }
+        }
+
+        System.out.printf("\nTổng thành tiền Sách giáo khoa: %.0f\n", tongTienSGK);
+        System.out.printf("Tổng thành tiền Sách tham khảo: %.0f\n", tongTienSTK);
+
+        // 4. Tính trung bình cộng đơn giá của các sách tham khảo
+        if (demSTK > 0) {
+            System.out.printf("Trung bình cộng đơn giá Sách tham khảo: %.2f\n", (tongDonGiaSTK / demSTK));
+        } else {
+            System.out.println("Không có sách tham khảo trong danh sách.");
+        }
+
+        // 5. Xuất ra các sách giáo khoa của nhà xuất bản X
+        System.out.print("\nNhập tên nhà xuất bản X cần tìm: ");
+        String nxbCanTim = sc.nextLine();
+        System.out.println("=== SÁCH GIÁO KHOA CỦA NXB " + nxbCanTim.toUpperCase() + " ===");
+        boolean timThay = false;
+        
+        for (Sach s : danhSach) {
+            // Kiểm tra vừa là Sách giáo khoa, vừa trùng tên NXB (không phân biệt hoa thường)
+            if (s instanceof SachGiaoKhoa && s.getNhaXuatBan().equalsIgnoreCase(nxbCanTim)) {
+                s.xuat();
+                timThay = true;
+            }
+        }
+        
+        if (!timThay) {
+            System.out.println("Không tìm thấy sách giáo khoa nào của nhà xuất bản này.");
+        }
+        
+        sc.close();
+    }
 }
